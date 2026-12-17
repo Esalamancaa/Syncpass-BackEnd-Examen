@@ -7,14 +7,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.syncpass.model.Inscripcion;
+import com.syncpass.repository.EventoRepository;
 import com.syncpass.repository.InscripcionRepository;
 
 @Service
 public class InscripcionService {
 private final InscripcionRepository repository;
+private final EventoRepository repositorio;
 
-    public InscripcionService(InscripcionRepository repository) {
+    public InscripcionService(InscripcionRepository repository, EventoRepository repositorio) {
         this.repository = repository;
+        this.repositorio = repositorio;
     }
 
     @Transactional(readOnly = true)
@@ -26,10 +29,16 @@ private final InscripcionRepository repository;
     public List<String> sincronizar(List<Inscripcion> lote) {
         List<String> aceptados = new ArrayList<>();
         for (Inscripcion inscripcion : lote) {
-            boolean masReciente = repository.findById(inscripcion.getId())
-                    .map(actual -> inscripcion.getActualizado() >= actual.getActualizado())
-                    .orElse(true);
-            if (masReciente) {
+            Inscripcion actual = repository.findById(inscripcion.getId()).orElse(null);
+
+            if (actual == null) {
+
+                if (repositorio.descontarCupo(
+                        inscripcion.getEventoId(), System.currentTimeMillis()) == 0) {
+                    continue;
+                }
+                repository.save(inscripcion);
+            } else if (inscripcion.getActualizado() >= actual.getActualizado()) {
                 repository.save(inscripcion);
             }
             aceptados.add(inscripcion.getId());

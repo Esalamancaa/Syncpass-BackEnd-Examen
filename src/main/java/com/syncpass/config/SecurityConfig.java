@@ -20,7 +20,7 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
 
-                .requestMatchers("/api/auth/**", "/api/proyectos", "/api/proyectos/**", "/api/eventos/**", "/api/inscripciones/**","/api/usuarios/**" , "/error").permitAll()
+                .requestMatchers("/api/usuarios/**", "/api/proyectos/**", "/api/eventos/**", "/api/inscripciones/**","/api/usuarios/**" , "/error").permitAll()
                 .anyRequest().authenticated())
                 
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
